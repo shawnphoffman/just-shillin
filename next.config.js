@@ -23,6 +23,14 @@ module.exports = {
 	async redirects() {
 		return [
 			{
+				// shawn.justshillin.com exists only as an ATProto handle (see app/.well-known/atproto-did).
+				// Everything else on that host goes to the real site.
+				source: '/:path((?!\\.well-known/).*)',
+				has: [{ type: 'host', value: 'shawn.justshillin.com' }],
+				destination: 'https://justshillin.com/:path',
+				permanent: false,
+			},
+			{
 				source: '/studio',
 				destination: 'https://pod-content-studio.vercel.app/studio',
 				permanent: false,
