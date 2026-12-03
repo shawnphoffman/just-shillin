@@ -13,6 +13,8 @@ async function UrlEmbed({ url, overrideTitle }: Props) {
 		try {
 			const fetchUrl = `https://api.shawn.party/api/open-graph?scrape=${url}`
 			const response = await fetch(fetchUrl)
+			// The scraper answers 5xx with an error body when the target site is down or blocks it.
+			if (!response.ok) return undefined
 			const data = await response.json()
 			return data
 		} catch (error) {
@@ -31,15 +33,18 @@ async function UrlEmbed({ url, overrideTitle }: Props) {
 
 	const meta = await fetchMeta()
 
-	const image = meta?.og?.image || meta?.images[0]?.src
+	// Without a preview the card still links out, titled by the override or the hostname.
+	const image = meta?.og?.image || meta?.images?.[0]?.src
+	const title = overrideTitle ?? meta?.meta?.title ?? parsedUrl.hostname
+	const description = meta?.meta?.description
 
 	return (
 		<div className="flex flex-row items-center">
 			{/* eslint-disable-next-line @next/next/no-img-element */}
-			<img className="max-w-36 " src={image} alt="" />
+			{image && <img className="max-w-36 " src={image} alt="" />}
 			<div className="flex flex-col leading-tight gap-0.5 py-2 px-4">
-				<span className="font-semibold transition-colors ">{overrideTitle ?? meta.meta.title}</span>
-				<span className="hidden text-sm text-white/65 sm:line-clamp-2">{meta.meta.description}</span>
+				<span className="font-semibold transition-colors ">{title}</span>
+				{description && <span className="hidden text-sm text-white/65 sm:line-clamp-2">{description}</span>}
 			</div>
 		</div>
 	)
